@@ -7,6 +7,10 @@ A full **Pi package** for bounded, benchmark-driven repository optimization. It 
 
 Autoresearch helps a coding agent run controlled optimization experiments: establish a baseline, test one hypothesis, benchmark repeatedly, keep only meaningful improvements, and stop when budget, safety, or quality gates are hit.
 
+## Architecture
+
+![Pi Autoresearch Bounded Optimization Loop](docs/diagrams/autoresearch-loop.svg)
+
 ## Package layout
 
 ```text
