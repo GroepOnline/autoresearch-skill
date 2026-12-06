@@ -11,6 +11,16 @@ Autoresearch helps a coding agent run controlled optimization experiments: estab
 
 ![Pi Autoresearch Bounded Optimization Loop](docs/diagrams/autoresearch-loop.svg)
 
+Each iteration follows five steps.
+
+1. Run the benchmark, record the baseline, and snapshot the Git ref.
+2. Form one hypothesis and make a single scoped change.
+3. Apply the policy guards for Git state, allowed paths, shell commands, and mutations before benchmarking the change.
+4. Repeat the benchmark, compare the result with the best recorded run, and check the quality gates.
+5. Keep a verified improvement or revert the change, then record the outcome in the JSONL ledger.
+
+The loop repeats until a budget, safety, or quality stop condition is reached. The Pi extension provides the commands, tools, lifecycle hooks, guards, and state. The Agent Skill guides the experiment workflow.
+
 ## Package layout
 
 ```text
