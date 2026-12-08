@@ -4,6 +4,11 @@ All notable changes to the Autoresearch Skill project.
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-08
+
+### Maintenance
+- bump actions/setup-node (#29)
+- bump minimatch (#31)
 ## [1.13.0] - 2026-12-08
 
 ### Documentation
