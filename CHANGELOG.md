@@ -4,6 +4,10 @@ All notable changes to the Autoresearch Skill project.
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-08
+
+### Documentation
+- add bounded optimization loop architecture SVG (#30)
 ## [1.12.0] - 2026-11-21
 
 ### Changed
