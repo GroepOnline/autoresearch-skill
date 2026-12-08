@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" width="1160" height="520" role="img" aria-labelledby="ar-title ar-desc">
+  <title id="ar-title">Pi Autoresearch Bounded Optimization Loop</title>
+  <desc id="ar-desc">Architecture of Pi Autoresearch Extension and Agent Skill showing the bounded experiment loop from baseline through hypothesis, policy and git guards, repeated benchmark, keep or revert decision, and JSONL state stop gates.</desc>
+  <defs>
+    <marker id="ara" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="ara-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel { fill: #111827; stroke: #1f2937; stroke-width: 1.5; }
+      .box { fill: #0f172a; stroke: #334155; stroke-width: 1.4; }
+      .box-teal { fill: #0f172a; stroke: #0d9488; stroke-width: 1.6; }
+      .box-amber { fill: #0f172a; stroke: #d97706; stroke-width: 1.6; }
+      .box-sky { fill: #0f172a; stroke: #0284c7; stroke-width: 1.5; }
+      .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
+      .sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #94a3b8; }
+      .sec { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; letter-spacing: 0.08em; }
+      .title { font: 600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f1f5f9; }
+      .meta { font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; }
+      .tag { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5eead4; }
+      .tag-a { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fcd34d; }
+      .line-t { stroke: #14b8a6; stroke-width: 1.8; fill: none; }
+      .line-a { stroke: #f59e0b; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="520" class="bg"/>
+  <text x="36" y="42" class="h1">Pi Autoresearch — Bounded Benchmark-Driven Optimization Loop</text>
+  <text x="36" y="62" class="sub">Native Pi extension (extensions/autoresearch/) + Agent Skill (skills/autoresearch/) · deterministic JSONL state &amp; safety guards</text>
+
+  <!-- Main Loop Panel -->
+  <rect x="36" y="84" width="1088" height="224" rx="8" class="panel"/>
+  <text x="52" y="106" class="sec">CONTROLLED EXPERIMENT LOOP (loop.ts)</text>
+
+  <rect x="52" y="124" width="184" height="114" rx="6" class="box-teal"/>
+  <text x="66" y="146" class="tag">01 · BASELINE</text>
+  <text x="66" y="168" class="title">Measure Target</text>
+  <text x="66" y="188" class="meta">• Run benchmark</text>
+  <text x="66" y="206" class="meta">• Record baseline</text>
+  <text x="66" y="224" class="meta">• Snapshot git ref</text>
+
+  <line x1="236" y1="181" x2="262" y2="181" class="line-t" marker-end="url(#ara)"/>
+
+  <rect x="266" y="124" width="192" height="114" rx="6" class="box"/>
+  <text x="280" y="146" class="tag">02 · HYPOTHESIS</text>
+  <text x="280" y="168" class="title">Single Change</text>
+  <text x="280" y="188" class="meta">• One scoped edit</text>
+  <text x="280" y="206" class="meta">• Guided by skill</text>
+  <text x="280" y="224" class="meta">• tools.ts calls</text>
+
+  <line x1="458" y1="181" x2="484" y2="181" class="line-t" marker-end="url(#ara)"/>
+
+  <rect x="488" y="124" width="192" height="114" rx="6" class="box-amber"/>
+  <text x="502" y="146" class="tag-a">03 · POLICY GUARD</text>
+  <text x="502" y="168" class="title">Safety &amp; Scope</text>
+  <text x="502" y="188" class="meta">• policy.ts checks</text>
+  <text x="502" y="206" class="meta">• Git &amp; path bounds</text>
+  <text x="502" y="224" class="meta">• Bash/mutation gate</text>
+
+  <line x1="680" y1="181" x2="706" y2="181" class="line-t" marker-end="url(#ara)"/>
+
+  <rect x="710" y="124" width="192" height="114" rx="6" class="box"/>
+  <text x="724" y="146" class="tag">04 · BENCHMARK</text>
+  <text x="724" y="168" class="title">Repeat &amp; Verify</text>
+  <text x="724" y="188" class="meta">• Repeated runs</text>
+  <text x="724" y="206" class="meta">• Compare vs best</text>
+  <text x="724" y="224" class="meta">• Quality test gate</text>
+
+  <line x1="902" y1="181" x2="928" y2="181" class="line-t" marker-end="url(#ara)"/>
+
+  <rect x="932" y="124" width="176" height="114" rx="6" class="box-teal"/>
+  <text x="946" y="146" class="tag">05 · DECIDE</text>
+  <text x="946" y="168" class="title">Keep or Revert</text>
+  <text x="946" y="188" class="meta">• Keep real gain</text>
+  <text x="946" y="206" class="meta">• Revert regression</text>
+  <text x="946" y="224" class="meta">• Append JSONL log</text>
+
+  <!-- Loopback arrow -->
+  <path d="M 1020 238 L 1020 282 L 362 282 L 362 242" class="line-a" marker-end="url(#ara-a)"/>
+  <text x="690" y="274" text-anchor="middle" class="tag-a">Next iteration until budget, safety, or quality stop gate is reached</text>
+
+  <!-- Bottom 2 Architecture Surfaces -->
+  <rect x="36" y="330" width="534" height="158" rx="8" class="box-sky"/>
+  <text x="56" y="354" class="sec">NATIVE PI EXTENSION (extensions/autoresearch/)</text>
+  <text x="56" y="378" class="title">Commands, Tools, Lifecycle Hooks &amp; State</text>
+  <text x="56" y="400" class="meta">• index.ts &amp; commands.ts — /autoresearch command router</text>
+  <text x="56" y="420" class="meta">• tools.ts — LLM-callable experiment &amp; benchmark tools</text>
+  <text x="56" y="440" class="meta">• state.ts — JSONL ledger parsing, snapshots &amp; context injection</text>
+  <text x="56" y="460" class="meta">• policy.ts — fail-closed git, scope, bash &amp; mutation guards</text>
+
+  <rect x="590" y="330" width="534" height="158" rx="8" class="box"/>
+  <text x="610" y="354" class="sec">AGENT SKILL (skills/autoresearch/)</text>
+  <text x="610" y="378" class="title">Progressive Workflow Guidance</text>
+  <text x="610" y="400" class="meta">• Hypothesis discipline: isolate one change per run</text>
+  <text x="610" y="420" class="meta">• Statistical rigor: repeatable benchmarks over noisy samples</text>
+  <text x="610" y="440" class="meta">• Bounded budgets: deterministic stop criteria &amp; rollback</text>
+  <text x="610" y="460" class="meta">• Zero silent regressions: keep only verified improvements</text>
+</svg>
