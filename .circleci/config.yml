@@ -1,0 +1,77 @@
+version: 2.1
+
+# No work on push by default. Select this lane explicitly in a trigger.
+parameters:
+  run_autoresearch_baseline:
+    type: boolean
+    default: false
+
+jobs:
+  benchmark:
+    docker:
+      - image: cimg/node:24.22.0@sha256:bb3701eb3ce09a7f5de84ca73558bbdd3184b08397add690404588cdb71a1ef1
+    resource_class: small
+    environment:
+      CI: "true"
+      CONFIG_SHA: << pipeline.config.sha >>
+      EXPECTED_CHECKOUT_SHA: << pipeline.git.revision >>
+    steps:
+      - checkout
+      - run:
+          name: Verify config and checkout revision
+          command: |
+            set -euo pipefail
+            mkdir -p evidence
+            actual="$(git rev-parse HEAD)"
+            if ! [[ "$CONFIG_SHA" =~ ^[0-9a-f]{40}$ && "$EXPECTED_CHECKOUT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo 'revision=METADATA_MISSING_OR_INVALID' | tee evidence/revision.txt
+              exit 1
+            fi
+            printf 'config_sha=%s\nexpected_checkout_sha=%s\ncheckout_sha=%s\n' \
+              "$CONFIG_SHA" "$EXPECTED_CHECKOUT_SHA" "$actual" > evidence/revision.txt
+            if [[ "$actual" != "$EXPECTED_CHECKOUT_SHA" || "$actual" != "$CONFIG_SHA" ]]; then
+              echo 'revision=MISMATCH' | tee -a evidence/revision.txt
+              exit 1
+            fi
+            echo 'revision=MATCH' >> evidence/revision.txt
+      - run:
+          name: Install locked dependencies (four-minute limit)
+          command: |
+            set -euo pipefail
+            rc=0
+            timeout --kill-after=5s 4m bash -euo pipefail -c '
+              if ! command -v python3 >/dev/null; then
+                sudo apt-get -o Acquire::Retries=1 update
+                sudo apt-get -o Acquire::Retries=1 install -y --no-install-recommends python3
+              fi
+              npm ci --ignore-scripts --no-audit --no-fund
+            ' >/dev/null 2>&1 || rc=$?
+            case "$rc" in
+              0) result=PASS ;;
+              124|137) result=TIME_LIMIT_OR_KILLED ;;
+              *) result=FAILED ;;
+            esac
+            printf 'install=%s\n' "$result" | tee evidence/install.txt
+            exit "$rc"
+          no_output_timeout: 5m
+      - run:
+          name: Measure three bounded samples
+          command: |
+            set -euo pipefail
+            {
+              node --version
+              npm --version
+              python3 --version
+              uname -m
+            } > evidence/environment.txt
+            bash .circleci/benchmark-baseline.sh
+          no_output_timeout: 9m
+      - store_artifacts:
+          path: evidence
+          destination: autoresearch-baseline
+
+workflows:
+  autoresearch_baseline:
+    when: << pipeline.parameters.run_autoresearch_baseline >>
+    jobs:
+      - benchmark
