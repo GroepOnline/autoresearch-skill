@@ -1,0 +1,58 @@
+version: 2.1
+
+# No work on push by default. Select this lane explicitly in a trigger.
+parameters:
+  run_autoresearch_baseline:
+    type: boolean
+    default: false
+
+jobs:
+  benchmark:
+    docker:
+      - image: cimg/node:24.22.0
+    resource_class: small
+    environment:
+      CI: "true"
+    steps:
+      - checkout
+      - run:
+          name: Install locked dependencies
+          command: |
+            set -euo pipefail
+            if ! command -v python3 >/dev/null; then
+              sudo apt-get -o Acquire::Retries=1 update
+              sudo apt-get -o Acquire::Retries=1 install -y --no-install-recommends python3
+            fi
+            npm ci --ignore-scripts --no-audit --no-fund
+          no_output_timeout: 3m
+      - run:
+          name: Measure three bounded samples
+          command: |
+            set -euo pipefail
+            mkdir -p evidence
+            {
+              git rev-parse HEAD
+              node --version
+              npm --version
+              python3 --version
+              uname -m
+            } > evidence/environment.txt
+            timeout 8m bash -eo pipefail -c '
+              for sample in 1 2 3; do
+                log="evidence/sample-${sample}.log"
+                npm run benchmark 2>&1 | tee "$log"
+                for metric in tsc_success test_success test_ts_success; do
+                  grep -Fqx "METRIC ${metric}=1 direction=higher" "$log"
+                done
+              done
+            '
+          no_output_timeout: 3m
+      - store_artifacts:
+          path: evidence
+          destination: autoresearch-baseline
+
+workflows:
+  autoresearch_baseline:
+    when: << pipeline.parameters.run_autoresearch_baseline >>
+    jobs:
+      - benchmark
