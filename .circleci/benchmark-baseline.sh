@@ -16,6 +16,10 @@ run_samples() {
         split($2, kv, "=")
         if (length(kv[2]) > 15 || ++seen[kv[1]] > 1) invalid=1
         else print
+        next
+      }
+      /^METRIC (tsc_compile_ms|test_execution_ms|test_ts_execution_ms)(=|[[:space:]]|$)/ {
+        invalid=1
       }
       END { if (invalid) exit 2 }
     ' > "$log" || rc=$?
@@ -26,6 +30,12 @@ run_samples() {
     local metric
     for metric in tsc_success test_success test_ts_success; do
       if ! grep -Fqx "METRIC ${metric}=1 direction=higher" "$log"; then
+        printf 'sample_%d=FAILED_OR_MISSING_%s\n' "$sample" "$metric" >> evidence/result.txt
+        return 1
+      fi
+    done
+    for metric in tsc_compile_ms test_execution_ms test_ts_execution_ms; do
+      if ! grep -Eq "^METRIC ${metric}=[0-9]+\.[0-9][0-9] direction=lower$" "$log"; then
         printf 'sample_%d=FAILED_OR_MISSING_%s\n' "$sample" "$metric" >> evidence/result.txt
         return 1
       fi
