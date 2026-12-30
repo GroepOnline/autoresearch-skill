@@ -42,7 +42,7 @@ export PATH="$tmp/bin:$PATH"
 
 for fixture in green red duplicate crash missing_compile missing_execution missing_ts late_missing malformed_timing duplicate_timing; do
   mkdir "$tmp/$fixture"
-  cd "$tmp/$fixture"
+  cd "$tmp/$fixture" || exit 1
   rc=0
   CASE="$fixture" bash "$script" > run.log 2>&1 || rc=$?
   if grep -REq 'sentinel-do-not-export|custom_secret' evidence run.log; then
