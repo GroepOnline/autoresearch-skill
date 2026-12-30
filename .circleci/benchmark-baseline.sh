@@ -11,7 +11,8 @@ run_samples() {
     npm run benchmark 2>&1 | awk '
       /^METRIC (tsc_success|test_success|test_ts_success)=[01] direction=higher$/ ||
       /^METRIC (tsc_compile_ms|test_execution_ms|test_ts_execution_ms)=[0-9]+\.[0-9][0-9] direction=lower$/ ||
-      /^METRIC (ts_files|ts_lines|dependencies|dev_dependencies)=[0-9]+ direction=neutral$/ ||
+      /^METRIC (ts_files|ts_lines)=[0-9]+ direction=neutral$/ ||
+      /^METRIC (dependencies|dev_dependencies)=[0-9]+ direction=lower$/ ||
       /^METRIC test_files=[0-9]+ direction=higher$/ {
         split($2, kv, "=")
         if (length(kv[2]) > 15 || ++seen[kv[1]] > 1) invalid=1
