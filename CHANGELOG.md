@@ -4,6 +4,19 @@ All notable changes to the Autoresearch Skill project.
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-31
+
+### Fixed
+- match lower-direction dependency metrics and guard test cd
+
+### Documentation
+- record CircleCI pilot and expansion gates
+
+### Maintenance
+- bump cross-spawn
+- require complete timing evidence for each CircleCI sample
+- verify CircleCI revisions and bound benchmark evidence
+- add opt-in CircleCI autoresearch baseline
 ## [1.14.0] - 2026-12-08
 
 ### Maintenance
