@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify preview context contract
+        run: python3 -m unittest discover -s preview -p test_context.py
       - name: Build preview image
         run: docker build -f preview/Dockerfile -t ghcr.io/groeponline/autoresearch-skill-preview:sha-${GITHUB_SHA} .
       - name: Run preview smoke
