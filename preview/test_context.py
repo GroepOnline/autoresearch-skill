@@ -32,11 +32,11 @@ def check_context(dockerfile, ignore, package):
     for entry in package["files"]:
         if entry.endswith("/"):
             parent = entry.rstrip("/")
-            expected.update({"!" + parent, "!" + parent + "/**"})
+            expected.update({f"!{parent}", f"!{parent}/**"})
         elif entry.startswith("scripts/") and "*" in entry:
-            expected.update({"!scripts", "!" + entry})
+            expected.update({"!scripts", f"!{entry}"})
         elif "/" not in entry and "*" not in entry:
-            expected.add("!" + entry)
+            expected.add(f"!{entry}")
         else:
             raise ValueError(f"new package files pattern requires context review: {entry}")
     patterns = [line.strip() for line in ignore.splitlines()
@@ -47,10 +47,10 @@ def check_context(dockerfile, ignore, package):
     if len(reopens) != len(expected) or set(reopens) != expected:
         raise ValueError("package allowlist differs from the declared file contract")
     for parent in ("scripts", "preview"):
-        parent_index = patterns.index("!" + parent)
-        close_index = patterns.index(parent + "/**")
+        parent_index = patterns.index(f"!{parent}")
+        close_index = patterns.index(f"{parent}/**")
         if parent_index >= close_index or any(
-            patterns.index(p) <= close_index for p in expected if p.startswith("!" + parent + "/")
+            patterns.index(p) <= close_index for p in expected if p.startswith(f"!{parent}/")
         ):
             raise ValueError(f"invalid {parent} reopen order")
     last_allow = max(patterns.index(p) for p in expected)
