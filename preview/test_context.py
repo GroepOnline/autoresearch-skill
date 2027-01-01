@@ -43,6 +43,10 @@ def check_context(dockerfile, ignore, package):
                 if line.strip() and not line.startswith("#")]
     if not patterns or patterns[0] != "**":
         raise ValueError("default deny required")
+    exclusions = [p for p in patterns if not p.startswith("!")]
+    expected_exclusions = DENY | {"**", "scripts/**", "preview/**"}
+    if len(exclusions) != len(expected_exclusions) or set(exclusions) != expected_exclusions:
+        raise ValueError("context exclusions differ from the declared file contract")
     reopens = [p for p in patterns if p.startswith("!")]
     if len(reopens) != len(expected) or set(reopens) != expected:
         raise ValueError("package allowlist differs from the declared file contract")
@@ -76,6 +80,13 @@ class PreviewContextTests(unittest.TestCase):
     def test_new_copy_requires_review(self):
         with self.assertRaises(ValueError):
             check_context(self.dockerfile + "\nCOPY extra /extra\n", self.ignore, self.package)
+
+    def test_extra_exclusions_cannot_hide_required_inputs(self):
+        for exclusion in ("package-lock.json", "extensions/autoresearch/index.ts",
+                          "CHANGELOG.md", "**/package.json", "**",
+                          "scripts/**", "**/.env"):
+            with self.subTest(exclusion=exclusion), self.assertRaises(ValueError):
+                check_context(self.dockerfile, f"{self.ignore}\n{exclusion}\n", self.package)
 
     def test_lost_or_reopened_secret_exclusion_fails(self):
         for bad in (self.ignore.replace("**/.env\n", ""), self.ignore + "\n!other-secret.env\n",
